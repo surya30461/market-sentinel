@@ -1,0 +1,33 @@
+# Ask the owner before actions listed under "Approval gates" in AGENTS.md.
+# Test a command with:
+#   codex execpolicy check --rules .codex/rules/approvals.rules git push origin main
+
+prefix_rule(
+    pattern = ["git", ["commit", "push", "merge", "rebase"]],
+    decision = "prompt",
+    justification = "Commits, pushes and history changes need the owner's approval",
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "prompt",
+    justification = "This discards work",
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f"]],
+    decision = "forbidden",
+    justification = "Force pushes are not allowed; ask the owner to do it",
+)
+
+prefix_rule(
+    pattern = ["gh", "repo"],
+    decision = "prompt",
+    justification = "Repository changes need the owner's approval",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "prompt",
+    justification = "The owner merges pull requests",
+)

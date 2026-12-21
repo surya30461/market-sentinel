@@ -1,13 +1,13 @@
 # Progress
 
 **Current phase:** 0, Setup
-**Branch:** `setup/agent-architecture` (changes uncommitted, waiting for owner approval)
+**Branch:** `setup/agent-architecture` (commit and push approved by the owner; not merged)
 **Last updated:** 2026-12-21
 
 ## Done
 
-- Local repository with `main`, one empty initial commit, and the setup branch.
-- `origin` set to `https://github.com/surya30461/market-sentinel.git`.
+- Public repository at `https://github.com/surya30461/market-sentinel` (MS-001).
+- Setup branch based on `main`, with all files at the repository root (MS-005).
 - Shared rules, eight role specs, native agents for both tools, and project documents.
 
 ## Verification
@@ -19,20 +19,19 @@
 | `claude plugin validate .claude/agents` | Passed |
 | Codex CLI 0.179.0 offers the agents | All eight, with `AGENTS.md`, read from the request it builds for a trusted project |
 | Codex command rules | Commit, push, merge and `gh repo` prompt; force push forbidden |
-| Claude Code loads `AGENTS.md` through `CLAUDE.md` | **Not confirmed**: the import line is present; check with `/memory` (MS-003) |
+| Claude Code loads `AGENTS.md` through `CLAUDE.md` | Confirmed: a live session received both files and all eight agents |
 | Agents complete a real task | **Not run**: neither tool was signed in where setup was done |
 | Independent cross-tool review | **Not run**: same reason (MS-004) |
 
 ## Blocked
 
-- **MS-001:** the GitHub repository does not exist yet. The setup environment could not
-  create repositories, so the owner needs to create it.
+Nothing.
 
 ## Next
 
-1. Owner creates the repository and pushes `main` (MS-001).
-2. Owner confirms agents locally and runs the Codex review (MS-003, MS-004).
-3. Owner approves the commit and push of this branch (MS-005).
+1. Owner confirms agents locally and runs the Codex review (MS-003, MS-004).
+2. Owner merges the setup branch into `main` by pull request.
+3. Owner protects `main` on GitHub (MS-006).
 4. Owner settles D-007 to D-009, then approves Phase 1.
 
 ## Log
@@ -40,3 +39,6 @@
 | Date | Entry |
 | --- | --- |
 | 2026-12-21 | Phase 0 files created and checked locally |
+| 2026-12-21 | Owner created the GitHub repository and pushed `main` |
+| 2026-12-21 | Browser upload replaced `main` with 21 files in a nested folder, without dotfiles |
+| 2026-12-21 | Setup branch restarted from `main`; layout fixed and missing files added |
