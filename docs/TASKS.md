@@ -9,11 +9,11 @@ they start.
 
 | ID | Task | Owner | Status | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| MS-001 | Create the public GitHub repository and push `main` | Owner | Blocked | Repository is public; `origin/main` holds the initial commit |
+| MS-001 | Create the public GitHub repository and push `main` | Owner | Done | Repository is public; `origin/main` exists |
 | MS-002 | Create structure, rules, agents and documents | ms-planner | In review | `python3 scripts/verify_setup.py` passes |
 | MS-003 | Confirm agent recognition in the owner's own tools | Owner | Ready | `/agents` in Claude Code and a prompt in Codex each show all eight |
 | MS-004 | Review the setup branch in Codex CLI | ms-reviewer | Ready | Verdict saved in `docs/reviews/` with no open blocker or major finding |
-| MS-005 | Approve the commit and push of the setup branch | Owner | Backlog | Explicit approval given |
+| MS-005 | Approve the commit and push of the setup branch | Owner | Done | Explicit approval given |
 | MS-006 | Protect `main` on GitHub | Owner | Backlog | Pull request required; force push blocked |
 
 ## Phase 1: Foundation

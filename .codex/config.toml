@@ -1,0 +1,8 @@
+# Project defaults for Codex CLI. Loaded only after you trust this project.
+# Subagents inherit these settings; agent files cannot override them.
+# For reviews, start Codex with: --sandbox read-only
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
