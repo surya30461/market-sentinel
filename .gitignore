@@ -6,6 +6,15 @@
 *.key
 credentials*.json
 secrets/
+*.env
+.envrc
+id_rsa*
+id_ed25519*
+*.p12
+*.pfx
+.pypirc
+.netrc
+kaggle.json
 
 # Personal tool settings
 .claude/settings.local.json

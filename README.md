@@ -41,12 +41,15 @@ python3 scripts/verify_setup.py
 To check that the tools see the agents, trust the folder when each tool asks, then:
 
 - Claude Code: run `claude`, then `/agents`.
-- Codex CLI: run `codex`, then ask "Which custom agents can you spawn?"
+- Codex CLI (optional; kept for future use under D-018): run `codex`, then ask
+  "Which custom agents can you spawn?"
 
 ## Work on the project
 
 1. Pick a ready task in [docs/TASKS.md](docs/TASKS.md).
-2. Follow [docs/WORKFLOW.md](docs/WORKFLOW.md): one tool writes, the other reviews.
+2. Follow [docs/WORKFLOW.md](docs/WORKFLOW.md): plan and approval first (WR-1 to
+   WR-5 in `AGENTS.md`), then Claude Code writes and a separate read-only session
+   reviews (D-018).
 3. Get the owner's approval before any commit or push.
 
 Copy `.env.example` to `.env` only when a phase needs a key. Never commit `.env`.

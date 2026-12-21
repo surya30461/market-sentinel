@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -24,19 +25,94 @@ DOCS = ("ARCHITECTURE", "REQUIREMENTS", "ROADMAP", "DECISIONS", "PROGRESS", "TAS
 REQUIRED = [
     "AGENTS.md", "CLAUDE.md", "README.md", ".gitignore", ".env.example",
     ".claude/settings.json", ".codex/config.toml", ".codex/rules/approvals.rules",
-    "docs/reviews/TEMPLATE.md",
+    "docs/reviews/TEMPLATE.md", ".claude/hooks/block_env_access.py",
     *(f"docs/{name}.md" for name in DOCS),
 ]
 SECTIONS = (
     "Mission", "Responsibilities", "Rules", "Boundaries", "Handoffs", "Acceptance criteria",
 )
-RULE_FAMILIES = ("FS", "DI", "ML", "SEC", "TEST", "COST")
+RULE_FAMILIES = ("FS", "DI", "ML", "SEC", "TEST", "COST", "WR")
+WORKING_RULES = [f"WR-{n}" for n in range(1, 6)]
+# Each agent's Claude Code tools. Changing this list is a security review trigger.
+EXPECTED_TOOLS = {
+    "ms-planner": "Read, Grep, Glob, Edit, Write, WebSearch, WebFetch",
+    "ms-data": "Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch",
+    "ms-ml": "Read, Grep, Glob, Edit, Write, Bash",
+    "ms-risk": "Read, Grep, Glob, Edit, Write, Bash",
+    "ms-builder": "Read, Grep, Glob, Edit, Write, Bash",
+    "ms-reviewer": "Read, Grep, Glob, Bash",
+    "ms-tester": "Read, Grep, Glob, Edit, Write, Bash",
+    "ms-security": "Read, Grep, Glob, Bash, WebSearch, WebFetch",
+}
+# The reviewed permission baseline. Every entry must stay in .claude/settings.json;
+# adding entries is fine, removing one fails verification.
+CLAUDE_ASKS = [
+    *(f"Bash(git {c})" for c in (
+        "commit *", "push *", "push", "merge *", "rebase *", "reset --hard *",
+        "branch -d *", "branch -D *", "branch --delete *", "tag -d *", "tag --delete *",
+        "clean *", "filter-branch *", "filter-repo *", "update-ref *", "config alias.*",
+        "clone *",
+    )),
+    "Bash(gh pr merge *)", "Bash(gh pr create *)", "Bash(gh repo *)", "Bash(gh api *)",
+    "Bash(pip install *)", "Bash(pip3 install *)", "Bash(python -m pip install *)",
+    "Bash(python3 -m pip install *)", "Bash(pip download *)", "Bash(pipx install *)",
+    "Bash(uv add *)", "Bash(uv pip install *)", "Bash(uv pip sync *)", "Bash(uv sync *)",
+    "Bash(uv sync)", "Bash(uv tool install *)", "Bash(uvx *)", "Bash(poetry add *)",
+    "Bash(poetry install *)", "Bash(npm install *)", "Bash(npm install)", "Bash(npm i *)",
+    "Bash(npm ci *)", "Bash(npx *)", "Bash(pnpm add *)", "Bash(pnpm install *)",
+    "Bash(pnpm install)", "Bash(pnpm i *)", "Bash(yarn)", "Bash(yarn add *)",
+    "Bash(yarn install *)", "Bash(bun *)", "Bash(conda install *)", "Bash(brew install *)",
+    "Bash(curl *)", "Bash(wget *)",
+]
+CLAUDE_DENIES = [
+    "Read(.env)", "Read(.env.*)", "Read(**/.env)", "Read(**/.env.*)", "Read(**/*.env)",
+    "Read(**/.envrc)",
+    *(f"Bash(git push {c})" for c in (
+        "--force *", "-f *", "* --force", "* --force *", "* -f", "* -f *",
+        "* --force-with-lease*",
+    )),
+]
+# Command -> Codex decision. Checked with `codex execpolicy check` when Codex is installed.
+CODEX_DECISIONS = {
+    "git commit -m x": "prompt", "git push origin main": "prompt",
+    "git push --force": "forbidden", "git branch -D x": "prompt", "git tag -d x": "prompt",
+    "git clean -fdx": "prompt", "git clone u": "prompt", "gh api x": "prompt",
+    "gh pr merge 1": "prompt", "pip install x": "prompt", "python3 -m pip install x": "prompt",
+    "uv add x": "prompt", "uv pip sync r": "prompt", "npm i x": "prompt", "npx x": "prompt",
+    "pipx install x": "prompt", "yarn": "prompt", "curl u": "prompt", "wget u": "prompt",
+    "git reset --hard x": "prompt", "gh repo delete x": "prompt", "gh pr create": "prompt",
+    "uv pip install x": "prompt", "pip download x": "prompt", "conda install x": "prompt",
+    "git status": "none",
+}
+ENV_HOOK = ".claude/hooks/block_env_access.py"
+ENV_HOOK_CASES = [  # (tool, input, should the hook block it?)
+    ("Bash", {"command": "cat .env"}, True),
+    ("Bash", {"command": "cat .ENV"}, True),
+    ("Bash", {"command": "grep KEY config/.env.local"}, True),
+    ("Bash", {"command": "head prod.env"}, True),
+    ("Bash", {"command": "cat .envrc"}, True),
+    ("Grep", {"pattern": "KEY", "path": ".env"}, True),
+    ("Glob", {"pattern": "**/.env*"}, True),
+    ("Bash", {"command": "cat .env.example"}, False),
+    ("Bash", {"command": "echo $HOME"}, False),
+    ("Bash", {"command": 'python3 -c "import os; os.environ"'}, False),
+    ("Grep", {"pattern": ".env", "path": "docs"}, False),
+    ("Read", {"file_path": "/repo/.ENV"}, True),
+    ("Read", {"file_path": "/repo/.env.example"}, False),
+    ("Read", {"file_path": "/repo/README.md"}, False),
+]
+HOOK_TOOLS = {"Bash", "Read", "Grep", "Glob"}
 SECRET_PATTERNS = {
     "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "GitHub token": r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})",
     "AWS key": r"\bAKIA[0-9A-Z]{16}\b",
     "API key": r"\bsk-[A-Za-z0-9_-]{20,}",
-    "assigned secret": r"(?i)\b\w*(?:api_key|secret|token|password)[ \t]*[=:][ \t]*['\"]?[A-Za-z0-9_\-/+]{12,}",
+    # Also matches JSON keys ("api_key": "..."), camel case (apiKey=) and URL parameters.
+    "assigned secret": (
+        r"(?i)\b\w*(?:api_?key|secret|token|password)['\"]?[ \t]*[=:][ \t]*['\"]?"
+        r"[A-Za-z0-9_\-/+]{12,}"
+    ),
+    "bearer token": r"(?i)\bbearer[ \t]+[A-Za-z0-9_\-.=/+]{20,}",
 }
 CODEX_INSTRUCTION_LIMIT = 32 * 1024
 
@@ -83,8 +159,12 @@ def check_agents() -> list[str]:
             errors.append(f"{name}: unexpected Codex fields or name")
     for name in ("ms-reviewer", "ms-security"):
         tools = re.search(r"^tools: (.+)$", read(f".claude/agents/{name}.md"), re.M)
-        if not tools or {"Edit", "Write"} & set(tools[1].split(", ")):
+        if not tools or {"Edit", "Write", "NotebookEdit"} & set(tools[1].split(", ")):
             errors.append(f"{name}: must not have edit tools")
+    for name, expected in EXPECTED_TOOLS.items():
+        tools = re.search(r"^tools: (.+)$", read(f".claude/agents/{name}.md"), re.M)
+        if not tools or tools[1] != expected:
+            errors.append(f"{name}: tools differ from the reviewed list")
     sync = subprocess.run(
         [sys.executable, str(ROOT / "scripts/sync_agents.py"), "--check"],
         capture_output=True, text=True,
@@ -96,13 +176,72 @@ def check_agents() -> list[str]:
 
 def check_tool_settings() -> list[str]:
     errors = []
-    asks = json.loads(read(".claude/settings.json"))["permissions"]["ask"]
-    for command in ("commit", "push"):
-        if f"Bash(git {command} *)" not in asks:
-            errors.append(f"Claude Code does not ask before git {command}")
+    settings = json.loads(read(".claude/settings.json"))
+    permissions = settings["permissions"]
+    errors += [f"Claude Code does not ask before {r}" for r in CLAUDE_ASKS if r not in permissions["ask"]]
+    errors += [f"Claude Code does not deny {r}" for r in CLAUDE_DENIES if r not in permissions["deny"]]
+    if permissions.get("disableBypassPermissionsMode") != "disable":
+        errors.append("Claude Code bypass-permissions mode is not disabled")
+    entries = [
+        (set(entry.get("matcher", "").split("|")), hook)
+        for entry in settings.get("hooks", {}).get("PreToolUse", [])
+        for hook in entry.get("hooks", [])
+        if ENV_HOOK in hook.get("command", "")
+    ]
+    if not any(HOOK_TOOLS <= tools and hook.get("onFailure") == "block" for tools, hook in entries):
+        errors.append(
+            f"no credential hook entry covers {sorted(HOOK_TOOLS)} with onFailure: block"
+        )
     codex = tomllib.loads(read(".codex/config.toml"))
     if codex.get("approval_policy") != "on-request" or codex.get("sandbox_mode") != "workspace-write":
         errors.append("Codex approval or sandbox default has changed")
+    if codex.get("sandbox_workspace_write", {}).get("network_access") is not False:
+        errors.append("Codex network access is not off")
+    codex_bin = shutil.which("codex")
+    if codex_bin is None:  # Codex is optional under D-018; fall back to a text check
+        rules = read(".codex/rules/approvals.rules")
+        if 'decision = "forbidden"' not in rules or '["gh", "api"]' not in rules:
+            errors.append("Codex rules lack the force-push or gh api rule")
+        return errors
+    for command, expected in CODEX_DECISIONS.items():
+        result = subprocess.run(
+            [codex_bin, "execpolicy", "check", "--rules", str(ROOT / ".codex/rules/approvals.rules"),
+             *command.split()],
+            capture_output=True, text=True,
+        )
+        try:
+            decision = json.loads(result.stdout).get("decision", "none")
+        except json.JSONDecodeError:
+            decision = f"error: {result.stderr.strip()[:80]}"
+        if decision != expected:
+            errors.append(f"Codex gives {decision} for '{command}', expected {expected}")
+    return errors
+
+
+def check_working_rules() -> list[str]:
+    agents_md = read("AGENTS.md")
+    errors = [f"AGENTS.md does not define {r}" for r in WORKING_RULES if f"**{r}**" not in agents_md]
+    for name in AGENTS:
+        if "WR-1 to WR-5" not in read(f"agents/{name}.md"):
+            errors.append(f"{name}: spec does not reference WR-1 to WR-5")
+    return errors
+
+
+def check_env_hook() -> list[str]:
+    errors = []
+    for tool, tool_input, blocked in ENV_HOOK_CASES:
+        event = json.dumps({"tool_name": tool, "tool_input": tool_input})
+        result = subprocess.run(
+            [sys.executable, str(ROOT / ENV_HOOK)], input=event, capture_output=True, text=True,
+        )
+        if (result.returncode == 2) != blocked:
+            errors.append(f"hook {'allowed' if blocked else 'blocked'}: {tool} {tool_input}")
+    for bad in ("not json", "[]", "null", '{"tool_name": "Bash", "tool_input": "x"}'):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / ENV_HOOK)], input=bad, capture_output=True, text=True,
+        )
+        if result.returncode != 2:
+            errors.append(f"hook does not fail closed on input {bad!r}")
     return errors
 
 
@@ -168,7 +307,8 @@ def check_ignore_rules() -> list[str]:
     errors = []
     for path, ignored in {
         ".env": True, ".env.local": True, "data/prices.csv": True,
-        ".claude/settings.local.json": True, ".env.example": False,
+        ".claude/settings.local.json": True, ".env.example": False, "prod.env": True,
+        ".envrc": True, "id_rsa": True, ".netrc": True, ".pypirc": True, "kaggle.json": True,
         "src/market_sentinel/data/x.py": False, "src/market_sentinel/models/x.py": False,
     }.items():
         if (git("check-ignore", "-q", "--no-index", path).returncode == 0) != ignored:
@@ -178,7 +318,7 @@ def check_ignore_rules() -> list[str]:
 
 CHECKS = [
     check_required_files, check_shared_instructions, check_agents, check_tool_settings,
-    check_rule_references, check_backlog, check_links, check_secrets, check_ignore_rules,
+    check_working_rules, check_env_hook, check_rule_references, check_backlog, check_links, check_secrets, check_ignore_rules,
 ]
 
 

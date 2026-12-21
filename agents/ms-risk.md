@@ -16,6 +16,7 @@ Define risk measures that are correct, clearly stated and hard to misread.
 - Own risk wording, categories and the disclaimer text.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Apply FS-1 to FS-6 and ML-7.
 - State for every measure: return type, frequency, window, annualisation factor, confidence level, horizon and sign convention.
 - Report VaR and expected shortfall as positive loss magnitudes, and say so.

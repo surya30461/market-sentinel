@@ -20,6 +20,7 @@ Show with repeatable evidence whether the change does what its task says.
 - Run the checks and report exact commands and results.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Apply TEST-1 to TEST-5.
 - Derive expected financial values independently of the code under test.
 - Include property checks where they hold, such as scaling, ordering and bounds.

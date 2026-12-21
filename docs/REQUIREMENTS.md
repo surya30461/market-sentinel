@@ -1,12 +1,29 @@
 # Requirements
 
-Status: draft for owner review. Rule IDs (FS, DI, ML, SEC, TEST, COST) are defined in
+Status: draft for owner review. Rule IDs (FS, DI, ML, SEC, TEST, COST, WR) are defined in
 `AGENTS.md`.
 
 ## Purpose and users
 
 Help students and self-learners understand the risk of publicly traded stocks. The
 user explores and learns; the platform never tells them what to trade.
+
+## Original prediction objective
+
+The owner's original objective (restated 2026-12-21) is to estimate, for each stock
+in the universe, the **probability that its price declines by 5% or more within the
+next five trading days**. This is the Phase 4 target (FR-11). The exact label
+definition is decision D-017.
+
+- It is a **risk estimate**, not a trade signal. It is shown as a calibrated
+  probability with an interval and the historical base rate. It is never shown as
+  "sell", "safe" or a price target (FS-1, FS-4).
+- The five-day label horizon sets the ML-2 purge and embargo: at least five
+  trading days.
+- Baselines (ML-4) are the stock's historical frequency of such declines, and the
+  probability implied by an EWMA volatility estimate.
+- If the model does not beat those baselines out of sample, it is not shipped, and
+  the platform shows the baseline with its limits instead (ML-4, ROADMAP Phase 4).
 
 ## Functional requirements
 
@@ -22,6 +39,7 @@ user explores and learns; the platform never tells them what to trade.
 | FR-8 | Show results with charts, definitions, uncertainty, as-of time and disclaimer | 6 |
 | FR-9 | Explain results in plain language using only computed values | 7 |
 | FR-10 | Show clear unavailable, stale and error states | 5, 6 |
+| FR-11 | Estimate the probability of a decline of 5% or more within five trading days (D-017), with calibration and the base rate, compared with baselines | 4 |
 
 ## Non-functional requirements
 
@@ -46,4 +64,5 @@ accounts, and storing personal data.
 
 - Daily data is enough for the educational goal.
 - The first release runs locally for one user.
-- The first universe is small, with one benchmark (decision D-014).
+- Confirmed by D-014 (2026-12-21): 20 large US stocks plus SPY as benchmark, daily data,
+  five-trading-day horizon.

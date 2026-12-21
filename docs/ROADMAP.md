@@ -5,11 +5,11 @@ No dates are set. Tasks are in `docs/TASKS.md`.
 
 | Phase | Goal | Exit gate |
 | --- | --- | --- |
-| 0. Setup | Rules, agents, documents, workflow | `scripts/verify_setup.py` passes; both tools list all eight agents; owner approves the setup branch |
+| 0. Setup | Rules, agents, documents, workflow | `scripts/verify_setup.py` passes; Claude Code lists all eight agents (Codex not required, D-018); separate-session review has no open blocker or major finding; `main` protected; owner approves |
 | 1. Foundation | Packaging, checks, CI, typed contracts | Clean checkout installs and passes lint, types and tests with documented commands |
 | 2. Data | Approved source, ingestion, validation, storage | Every dataset has DI-2 metadata; quarantine and as-of tests pass |
 | 3. Risk measures | Volatility, drawdown, beta, VaR, expected shortfall | Values match independent calculations; VaR backtest reported |
-| 4. Machine learning | Baselines, a validated risk forecast, model card | Beats baselines out of sample, or is documented as rejected; leakage tests pass |
+| 4. Machine learning | Baselines, a validated forecast of the probability of a 5% or greater decline within five trading days (FR-11, D-017), model card | Beats baselines out of sample, or is documented as rejected; leakage tests pass |
 | 5. API | Risk results over HTTP | Contract, error and limit tests pass; security review done |
 | 6. Interface | Educational dashboard | FS-3 shown on every result; accessibility check done |
 | 7. Explanations | Plain-language text from computed values | Every number in the text traces to a result; advice-wording tests pass |

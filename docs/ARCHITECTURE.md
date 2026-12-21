@@ -59,7 +59,7 @@ A result with status `unavailable` has no value. Callers must handle it.
 | Source to ingestion | Malformed or hostile content | Schema checks, size limits, timeouts, SEC-3 |
 | User to API | Bad or excessive input | Typed validation, allowlists, limits |
 | Text to language model | Prompt injection, invented numbers | Structured input, number check, FS-6 |
-| Agent to repository | Unapproved or unsafe change | Approval gates, cross-tool review |
+| Agent to repository | Unapproved or unsafe change | Approval gates, WR-1 to WR-5, separate-session review, protected `main` |
 
 ## Folder structure
 

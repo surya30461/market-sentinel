@@ -21,6 +21,7 @@ Turn owner goals into small, ordered, testable tasks that respect the current ph
 - Choose the review pairing for each task under `docs/WORKFLOW.md`.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Size tasks to be reviewable in one sitting; split anything larger.
 - Every acceptance criterion must be checkable by a command or a named inspection.
 - Trace each task to a requirement ID, or raise the missing requirement.

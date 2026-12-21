@@ -16,6 +16,7 @@ Deliver market data that is lawful to use, traceable and correct as of any point
 - Provide small, licence-safe or synthetic fixtures for tests.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Apply DI-1 to DI-7 to every dataset, and SEC-3 to every response.
 - Read a source's current terms before proposing it, and cite the page and date read.
 - Use timeouts, bounded retries with backoff, and caching; stay under rate limits.
