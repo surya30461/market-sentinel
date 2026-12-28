@@ -1,0 +1,6 @@
+# Direct packages. Pinned lockfile: requirements-dev.txt
+numpy
+pandas
+matplotlib
+pytest
+ruff

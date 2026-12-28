@@ -31,3 +31,83 @@ prefix_rule(
     decision = "prompt",
     justification = "The owner merges pull requests",
 )
+
+# Added in the Phase 0 security review (D-018 keeps Codex configured for future use).
+
+prefix_rule(
+    pattern = ["git", ["branch", "tag"], ["-d", "-D", "--delete"]],
+    decision = "prompt",
+    justification = "Deleting branches or tags needs the owner's approval",
+)
+
+prefix_rule(
+    pattern = ["git", ["clean", "filter-branch", "filter-repo", "update-ref"]],
+    decision = "prompt",
+    justification = "This discards work or rewrites history",
+)
+
+prefix_rule(
+    pattern = ["gh", "api"],
+    decision = "prompt",
+    justification = "The GitHub API can merge, push or change repository settings",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "create"],
+    decision = "prompt",
+    justification = "The owner approves pull request creation",
+)
+
+prefix_rule(
+    pattern = [["pip", "pip3", "poetry", "uv", "npm", "pnpm", "yarn", "brew"], ["install", "add", "i", "ci", "sync"]],
+    decision = "prompt",
+    justification = "Adding a dependency needs the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = [["python", "python3"], "-m", "pip", "install"],
+    decision = "prompt",
+    justification = "Adding a dependency needs the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = ["uv", "pip", "install"],
+    decision = "prompt",
+    justification = "Adding a dependency needs the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = [["npx", "uvx", "curl", "wget"]],
+    decision = "prompt",
+    justification = "Downloads and network calls need the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = [["pipx", "conda"], "install"],
+    decision = "prompt",
+    justification = "Adding a dependency needs the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = [["yarn", "bun"]],
+    decision = "prompt",
+    justification = "These package managers can install dependencies (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = ["pip", "download"],
+    decision = "prompt",
+    justification = "Downloads need the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = ["uv", "pip", "sync"],
+    decision = "prompt",
+    justification = "Adding a dependency needs the owner's approval (approval gate 3)",
+)
+
+prefix_rule(
+    pattern = ["git", "clone"],
+    decision = "prompt",
+    justification = "Cloning brings outside code in (approval gate 3)",
+)

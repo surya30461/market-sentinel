@@ -6,6 +6,15 @@
 *.key
 credentials*.json
 secrets/
+*.env
+.envrc
+id_rsa*
+id_ed25519*
+*.p12
+*.pfx
+.pypirc
+.netrc
+kaggle.json
 
 # Personal tool settings
 .claude/settings.local.json
@@ -15,6 +24,27 @@ AGENTS.override.md
 # Local data and model output. Leading slashes keep src/market_sentinel/data tracked.
 /data/*
 !/data/.gitkeep
+# Notebook exports saved outside /data hold licensed source data (DI-7).
+market_sentinel_data/
+raw.csv
+processed.csv
+quarantine.csv
+**/runs/*/metadata.json
+**/runs/*/quality_summary.md
+**/cache/*_????-??-??_????-??-??.json
+**/cache/*_????-??-??_????-??-??.tmp
+# Keep fixtures, documents and code with those names visible.
+!/tests/**/*.csv
+!/tests/**/metadata.json
+!/tests/**/quality_summary.md
+!/docs/**/*.csv
+!/docs/**/metadata.json
+!/docs/**/quality_summary.md
+!/src/**/*.csv
+!/src/**/metadata.json
+!/src/**/quality_summary.md
+# Must stay after the exceptions: CSV files in a notebook run folder are always source data.
+**/runs/*/*.csv
 /artifacts/
 /mlruns/
 *.duckdb

@@ -15,6 +15,7 @@ Connect approved data, model and risk components into a simple, dependable appli
 - Show disclaimer, as-of time, method and uncertainty wherever a result appears.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Apply FS-3, FS-5, SEC-1 to SEC-6 and TEST-1.
 - Keep business logic out of the API and interface; call the owning layer.
 - Validate input and output with typed schemas; return safe error messages.

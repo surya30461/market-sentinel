@@ -6,7 +6,22 @@ An AI-powered stock risk analysis platform for **educational purposes**.
 > does not recommend buying, selling or holding any security, and it does not trade.
 > Estimates can be wrong, and past behaviour does not predict future results.
 
-**Status: Phase 0, project setup.** There is no application to run yet.
+**Status: Phase 1, data preparation, built and reviewed.** One
+[Google Colab notebook](notebooks/01_data_preparation.ipynb) prepares a clean, normalized
+daily stock dataset. Scope and evidence are in [docs/PHASE1.md](docs/PHASE1.md). There are
+no risk measures, models or application yet.
+
+## Run the notebook
+
+1. Open [notebooks/01_data_preparation.ipynb](notebooks/01_data_preparation.ipynb) in
+   Google Colab (File, then Upload notebook). The free CPU runtime is enough.
+2. Get a free EODHD API key. In Colab's Secrets panel, add it as `EODHD_API_KEY` and turn
+   on Notebook access. Never paste the key into a cell.
+3. Choose Runtime, then Run all.
+
+**Keep EODHD data and notebook outputs private.** The source's terms prohibit
+redistributing or displaying the data, so do not commit or share the CSV files or a
+notebook saved with its outputs.
 
 ## What it will do
 
@@ -17,36 +32,104 @@ An AI-powered stock risk analysis platform for **educational purposes**.
 
 It will not give trade signals, price targets or personalised advice.
 
+## What this project demonstrates
+
+- **ML engineering:** time-ordered validation, leakage controls, baselines a model must
+  beat, calibration, and model cards. These are specified in `AGENTS.md` (ML-1 to ML-10)
+  and planned for Phase 4; no model has been built yet.
+- **Agentic development:** eight specialist AI agents plan, build, test and review the
+  project under written rules, with the owner approving every change. This part is in
+  use now.
+
+## How the agents work
+
+These agents develop the project. They are not part of the application.
+
+**Created.** Each agent has one short spec in `agents/`: mission, responsibilities, rules,
+boundaries, handoffs and acceptance criteria. Work is divided by ownership, so data,
+risk formulas, models and application code each have one responsible agent.
+
+| Agent | Role | Can edit files |
+| --- | --- | --- |
+| `ms-planner` | Scope, tasks, decisions | Yes |
+| `ms-data` | Market data and its quality | Yes |
+| `ms-risk` | Risk formulas and wording | Yes |
+| `ms-ml` | Features, models, validation | Yes |
+| `ms-builder` | API, interface, tooling | Yes |
+| `ms-tester` | Tests and evidence | Yes |
+| `ms-reviewer` | Independent review | No (no edit tools; runs in `plan` mode) |
+| `ms-security` | Security review | No (no edit tools; runs in `plan` mode) |
+
+**Configured.** `scripts/sync_agents.py` generates the Claude Code and Codex versions from
+the specs. Shared rules live once, in `AGENTS.md`. `.claude/settings.json` asks before
+common commit, push and install commands, and a hook blocks common attempts to open
+`.env` files. Both have [known limits](docs/WORKFLOW.md), so never keep a real key where
+an agent can read it. `scripts/verify_setup.py` checks this setup. No agent framework or
+extra package is used.
+
+**Orchestrated.** The main Claude Code session follows `CLAUDE.md`:
+
+```mermaid
+flowchart LR
+    O[Owner prompt] --> C[Main session picks agents]
+    C -->|simple question| D[Direct answer]
+    C -->|specialist question| Q[Specialists, read-only]
+    C -->|change| P[One plan, owner approves]
+    P --> S[Specialists, parallel when independent]
+    S --> T[ms-tester]
+    T --> R[ms-reviewer, and ms-security if triggered: separate sessions]
+    R --> A[Owner approves commit]
+```
+
+Routing is an instruction to the model, not a guarantee. The protected
+`main` branch and the owner's approval are the main controls. Test evidence, including
+a mismatch, is under MS-013 in [docs/TASKS.md](docs/TASKS.md); reviews are in
+`docs/reviews/`.
+
 ## Repository map
 
 | Path | Contents |
 | --- | --- |
 | `AGENTS.md` | Rules shared by all coding agents |
-| `CLAUDE.md` | Imports `AGENTS.md` for Claude Code |
+| `CLAUDE.md` | Imports `AGENTS.md` and tells the main Claude Code session how to route work to the agents |
 | `agents/` | Role specs for the eight development agents (edit these) |
 | `.claude/`, `.codex/` | Native agents (generated) and tool settings |
 | `docs/` | Requirements, architecture, roadmap, decisions, progress, tasks, workflow |
-| `src/market_sentinel/` | Application packages, empty until Phase 1 |
-| `ui/`, `tests/`, `configs/`, `data/`, `notebooks/` | Placeholders for later phases |
+| `notebooks/` | The Phase 1 data preparation notebook |
+| `tests/` | Offline tests of the notebook, on labelled synthetic data |
+| `data/` | Local data, ignored by Git |
+| `src/market_sentinel/`, `ui/`, `configs/` | Placeholders for later phases |
 | `scripts/` | Agent generation and repository checks |
 
 ## Check the setup
 
-Requires Git and Python 3.11 or later. No packages to install.
+The setup check requires Git and Python 3.11 or later, with no packages to install.
 
 ```bash
 python3 scripts/verify_setup.py
 ```
 
+To run the notebook's tests, use Python 3.13 on an Apple silicon Mac or 64-bit Intel/AMD
+Linux, which the lockfile covers:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements-dev.txt
+.venv/bin/pytest -q
+```
+
 To check that the tools see the agents, trust the folder when each tool asks, then:
 
 - Claude Code: run `claude`, then `/agents`.
-- Codex CLI: run `codex`, then ask "Which custom agents can you spawn?"
+- Codex CLI (optional; kept for future use under D-018): run `codex`, then ask
+  "Which custom agents can you spawn?"
 
 ## Work on the project
 
 1. Pick a ready task in [docs/TASKS.md](docs/TASKS.md).
-2. Follow [docs/WORKFLOW.md](docs/WORKFLOW.md): one tool writes, the other reviews.
+2. Follow [docs/WORKFLOW.md](docs/WORKFLOW.md): plan and approval first (WR-1 to
+   WR-5 in `AGENTS.md`), then Claude Code writes and a separate read-only session
+   reviews (D-018).
 3. Get the owner's approval before any commit or push.
 
 Copy `.env.example` to `.env` only when a phase needs a key. Never commit `.env`.

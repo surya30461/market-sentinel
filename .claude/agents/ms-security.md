@@ -20,6 +20,7 @@ Keep credentials, users and the supply chain safe in a public repository.
 - Check that outside text cannot steer an agent or a language model.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Apply SEC-1 to SEC-6 and COST-2.
 - Report the location and type of a suspected secret, never its value.
 - Rate findings by realistic impact and likelihood, using the `ms-reviewer` severities.

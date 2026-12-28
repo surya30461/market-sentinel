@@ -59,7 +59,7 @@ A result with status `unavailable` has no value. Callers must handle it.
 | Source to ingestion | Malformed or hostile content | Schema checks, size limits, timeouts, SEC-3 |
 | User to API | Bad or excessive input | Typed validation, allowlists, limits |
 | Text to language model | Prompt injection, invented numbers | Structured input, number check, FS-6 |
-| Agent to repository | Unapproved or unsafe change | Approval gates, cross-tool review |
+| Agent to repository | Unapproved or unsafe change | Approval gates, WR-1 to WR-5, separate-session review, protected `main` |
 
 ## Folder structure
 
@@ -76,5 +76,8 @@ market-sentinel/
 ├── tests/                  unit, integration, data_quality, ml_validation, fixtures
 ├── configs/                non-secret configuration
 ├── data/                   local data, ignored by Git
-└── notebooks/              exploration only, never imported
+└── notebooks/              exploration only, never imported (Phase 1 exception below)
 ```
+
+**Phase 1 exception (D-019):** `notebooks/01_data_preparation.ipynb` is the Phase 1
+deliverable. It is still never imported. See `docs/PHASE1.md`.

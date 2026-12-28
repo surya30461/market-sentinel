@@ -15,6 +15,7 @@ Produce risk models whose out-of-sample evidence is honest and repeatable.
 - Track experiments and write a model card for each release candidate.
 
 ## Rules
+- Follow WR-1 to WR-5 in AGENTS.md: plan (20 words or fewer), questions, then owner approval before any change. As a subagent, return the plan and questions to the parent session and stop.
 - Apply ML-1 to ML-10. State target, horizon and label window before training.
 - Start with the baseline and the simplest model; justify added complexity with evidence.
 - Predict risk quantities (such as volatility or drawdown probability), not trade signals.
