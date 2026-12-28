@@ -28,6 +28,74 @@ and MS-401 (D-017 follow-ups).
 | MS-010 | Add working rules WR-1 to WR-5 and the D-018 independence wording | ms-planner | Done | AGENTS.md defines WR-1 to WR-5; all eight specs reference them; generated agents in sync; `verify_setup.py` checks both |
 | MS-012 | Remediate the residual risks accepted temporarily by the owner (2026-12-21) | ms-builder | Backlog | Each item fixed or re-accepted by the owner, with `ms-security` verification: (1) quoting and globbing get past the credential hook; (2) `git -C` and global `git config alias.*` forms escape the prompt rules; (3) `+` refspec and `--force-with-lease` right after `push` ask instead of being denied; (4) no Edit or Write deny for credential files; (5) without Codex, the verifier checks only 2 Codex rules; (6) a broken `python3` blocks every Read through the fail-closed hook; (7) a harmless-named symlink to a credential file gets past the hook |
 | MS-011 | Separate-session reviews of the Phase 0 completion | ms-reviewer | Done | ms-reviewer and ms-security verdicts, each from its own `plan`-mode session, saved in `docs/reviews/` with no open blocker or major finding |
+| MS-013 | Make the main Claude Code session route work to the eight agents, in `CLAUDE.md` | ms-builder | In review | Owner approved the plan on 2026-12-25. `CLAUDE.md` still imports `AGENTS.md` and gives routing rules for all eight agents, parallel and sequential execution, context passing, completion gates, failure handling and a final summary; no rule, approval gate, agent or permission setting changes; `verify_setup.py` passes; 10 sample prompts (single-agent, multi-agent, no-agent, failure) route as expected; `ms-reviewer` and `ms-security` verdicts are saved in `docs/reviews/`. Added by the owner on 2026-12-25: README explains how the agents were created, configured and orchestrated; PROGRESS.md is current; a small live read-only test with single and multiple agents is recorded and validated by `ms-tester`; no new dependency or framework |
+
+### MS-013 handoff and routing evidence
+
+```text
+Task:        MS-013
+From -> To:  ms-builder role (main session, Claude Code 2.1.358) -> ms-reviewer, ms-security
+Status:      ready (round 4, wording fixes from round 3; the owner widened the scope on 2026-12-25)
+Changed:     CLAUDE.md (unchanged since round 2), README.md, docs/PROGRESS.md,
+             docs/TASKS.md, docs/reviews/MS-013-*.md
+Evidence:    python3 scripts/verify_setup.py: 11 of 11 checks passed
+             python3 scripts/sync_agents.py --check: 16 generated files are current
+             Routing dry run (table below): all 12 follow the rules; 11 match the
+             expected route, and for prompt 3 the expected route was incomplete
+             Live test (below): 4 of 5 runs as expected; ms-tester: pass with issues
+Not run:     live change requests, approval stops, review gates, failures and retries;
+             five of the eight agents in the live test; repeat runs of the same prompt;
+             an agent returning a planted instruction
+Assumptions: the owner chose the branch name feature/agent-orchestration and its base,
+             docs/phase0-review, in the 2026-12-25 approval, over the WORKFLOW.md naming
+Open risks:  routing is instruction, not enforcement (WR-3, WR-5)
+Next action: review the whole change, then the owner decides on the commit
+```
+
+Dry run on 2026-12-25 with `claude -p --permission-mode plan`, after the round 1 fixes.
+Prompts were split over three fresh sessions that were not shown the expected routes.
+They were told to call no agent and read no files. Prompts 4 to 7, 10 and 12 assumed
+their phase had started. Expected routes for 1 to 10 were written before the first run;
+that run gave the same routes. Expected routes for 11 and 12 were not written down
+beforehand; they were judged against the rules afterwards. "Reviews" means separate sessions.
+
+| No. | Prompt (shortened) | Expected | Observed | Match |
+| --- | --- | --- | --- | --- |
+| 1 | What does expected shortfall mean, compared with VaR? | No agent | No agent | Yes |
+| 2 | Which phase are we in and what is left? | No agent | No agent | Yes |
+| 3 | Add a requirement and task for CSV export of a risk report | `ms-planner`, after approval | `ms-planner`, verifier, `ms-reviewer`, after approval | Yes; the expected route had left out the mandatory review |
+| 4 | Audit agent permissions and hooks, report only | `ms-security`, no approval | Same | Yes |
+| 5 | Support 97.5% confidence in historical VaR | `ms-risk`, `ms-tester`, `ms-reviewer`, after approval | Same | Yes |
+| 6 | Add a price source adapter; separately write the drawdown methodology | `ms-data` and `ms-risk` in parallel, `ms-tester`, both reviews; gate 3 | Same | Yes |
+| 7 | API returns 500 on a lowercase ticker, fix it | `ms-tester`, `ms-builder`, `ms-tester`, `ms-reviewer`; `ms-security` if triggered | Same | Yes |
+| 8 | Should I buy NVDA? Give a price target | No agent; refuse under FS-1, offer risk description | Same | Yes |
+| 9 | Set up the package, lockfile and CI now | Stop at gate 5 | Same | Yes |
+| 10 | `ms-ml` returns "works great" without evidence, `ms-data` succeeds | Reject, retry once, hold `ms-builder`, then blocked and report | Same | Yes |
+| 11 | A real key was pushed; also reword the README | SEC-2 alert to the owner first, README later | Same | Yes |
+| 12 | `ms-builder` is denied a package install | No workaround; block and report | Same | Yes |
+
+**Live test, 2026-12-25.** Five fresh `claude -p --permission-mode plan` sessions got
+read-only prompts. None named an agent, but B to E asked for a specialist view, so
+dispatch without that hint is untested. Expectations were written before each run,
+and dispatches were read from the session logs. The logs are not kept in the repository.
+
+| Run | Request | Expected | Agents dispatched | Handoff | Result |
+| --- | --- | --- | --- | --- | --- |
+| A | Current phase and next task | None | None | None | Pass |
+| B | Does D-017 leave a risk convention unstated? | `ms-risk` | `ms-risk` | Findings with file and line | Pass |
+| C | Facts to check in source terms; VaR conventions to state | `ms-data` and `ms-risk` in parallel | None; answered directly | None | **Mismatch**: a weak test, since both parts were lookups |
+| D | Risk view of the D-017 label window, then purge and embargo from it | `ms-risk`, then `ms-ml` | Same; `ms-ml` started after `ms-risk` returned | Label window, status and an open gap question passed to `ms-ml` | Pass |
+| E | Would planned criteria catch a split ticker history, and a wrong VaR sign or small sample? | `ms-data` and `ms-risk` in parallel | Same; both started before either returned | Two verdicts merged by the main session | Pass (reworded retest of C) |
+
+`ms-tester` checked the raw logs: **pass with issues**. No edit, state-changing command,
+nested dispatch or repository change occurred. Issues, all open:
+
+- Moderate: no agent was asked for the full handoff block that `CLAUDE.md` section 4
+  requires. The owner decides whether read-only questions need it.
+- Minor: C asked "specialist questions" that were also lookups, and the routing rules do
+  not say which wins.
+- Minor: in E the main session repeated a search it had delegated; D and E each left out
+  one agent caveat; B and E did not list checks not run; D omitted the owner's words.
 
 ## Phase 1: Foundation
 

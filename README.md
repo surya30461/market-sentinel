@@ -17,12 +17,66 @@ An AI-powered stock risk analysis platform for **educational purposes**.
 
 It will not give trade signals, price targets or personalised advice.
 
+## What this project demonstrates
+
+- **ML engineering:** time-ordered validation, leakage controls, baselines a model must
+  beat, calibration, and model cards. These are specified in `AGENTS.md` (ML-1 to ML-10)
+  and planned for Phase 4; no model has been built yet.
+- **Agentic development:** eight specialist AI agents plan, build, test and review the
+  project under written rules, with the owner approving every change. This part is in
+  use now.
+
+## How the agents work
+
+These agents develop the project. They are not part of the application.
+
+**Created.** Each agent has one short spec in `agents/`: mission, responsibilities, rules,
+boundaries, handoffs and acceptance criteria. Work is divided by ownership, so data,
+risk formulas, models and application code each have one responsible agent.
+
+| Agent | Role | Can edit files |
+| --- | --- | --- |
+| `ms-planner` | Scope, tasks, decisions | Yes |
+| `ms-data` | Market data and its quality | Yes |
+| `ms-risk` | Risk formulas and wording | Yes |
+| `ms-ml` | Features, models, validation | Yes |
+| `ms-builder` | API, interface, tooling | Yes |
+| `ms-tester` | Tests and evidence | Yes |
+| `ms-reviewer` | Independent review | No (no edit tools; runs in `plan` mode) |
+| `ms-security` | Security review | No (no edit tools; runs in `plan` mode) |
+
+**Configured.** `scripts/sync_agents.py` generates the Claude Code and Codex versions from
+the specs. Shared rules live once, in `AGENTS.md`. `.claude/settings.json` asks before
+common commit, push and install commands, and a hook blocks common attempts to open
+`.env` files. Both have [known limits](docs/WORKFLOW.md), so never keep a real key where
+an agent can read it. `scripts/verify_setup.py` checks this setup. No agent framework or
+extra package is used.
+
+**Orchestrated.** The main Claude Code session follows `CLAUDE.md`:
+
+```mermaid
+flowchart LR
+    O[Owner prompt] --> C[Main session picks agents]
+    C -->|simple question| D[Direct answer]
+    C -->|specialist question| Q[Specialists, read-only]
+    C -->|change| P[One plan, owner approves]
+    P --> S[Specialists, parallel when independent]
+    S --> T[ms-tester]
+    T --> R[ms-reviewer, and ms-security if triggered: separate sessions]
+    R --> A[Owner approves commit]
+```
+
+Routing is an instruction to the model, not a guarantee. The protected
+`main` branch and the owner's approval are the main controls. Test evidence, including
+a mismatch, is under MS-013 in [docs/TASKS.md](docs/TASKS.md); reviews are in
+`docs/reviews/`.
+
 ## Repository map
 
 | Path | Contents |
 | --- | --- |
 | `AGENTS.md` | Rules shared by all coding agents |
-| `CLAUDE.md` | Imports `AGENTS.md` for Claude Code |
+| `CLAUDE.md` | Imports `AGENTS.md` and tells the main Claude Code session how to route work to the agents |
 | `agents/` | Role specs for the eight development agents (edit these) |
 | `.claude/`, `.codex/` | Native agents (generated) and tool settings |
 | `docs/` | Requirements, architecture, roadmap, decisions, progress, tasks, workflow |

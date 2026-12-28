@@ -3,9 +3,9 @@
 **Current phase:** 0, Setup. Phase 0 work is done and reviewed. The owner approved
 the commit (2026-12-21). Push, pull request, merge and the exit gate each still need
 separate approval. Phase 1 has **not** started.
-**Branch:** `docs/phase0-review`, committed locally, not pushed. `main` is at 2d9bada
-and protected.
-**Last updated:** 2026-12-21
+**Branch:** `feature/agent-orchestration` (MS-013), based on `docs/phase0-review`
+(4d72289, committed locally, not pushed). `main` is at 2d9bada and protected.
+**Last updated:** 2026-12-25
 
 ## Done
 
@@ -23,6 +23,8 @@ and protected.
   the full reviewed baseline.
 - `main` protected on GitHub, with secret scanning, push protection and Dependabot
   alerts on (MS-006).
+- Agent orchestration rules added to `CLAUDE.md`, and the agent setup described in the
+  README (MS-013). In review until the owner approves the commit.
 
 ## Verification
 
@@ -38,6 +40,7 @@ and protected.
 | GitHub security features (API read-back) | Secret scanning on, push protection on, Dependabot alerts on |
 | Credentials in git history and the diff | None found |
 | Separate-session reviews (MS-011), each a `claude -p --agent … --permission-mode plan` process launched from the shell | ms-reviewer: changes requested, then **approve** (`MS-011-claude.md`, `MS-011-claude-r2.md`). ms-security: **approve**, then **approve** (`MS-011-security-claude.md`, `MS-011-security-claude-r2.md`). Final ms-security check of the last hook fixes: `MS-011-security-claude-r3.md` |
+| Agent orchestration (MS-013) | Dry run of 12 prompts and five live read-only sessions. Results, including one mismatch, are in `TASKS.md` |
 
 ## Residual risks (accepted temporarily by the owner, 2026-12-21; tracked in MS-012) and notes for later phases
 
@@ -54,13 +57,19 @@ and protected.
   halts or delistings, since they may hide the worst declines (ML-8); flag labels
   where a large dividend causes the 5% drop (DI-5).
 
+- Note, not an accepted risk: agent routing is instruction only and can vary between
+  runs (MS-013).
+- The MS-013 live test suggests two additions for `ms-planner`: a ticker-change test in
+  MS-205, and signed-value and minimum-sample tests for VaR in MS-304.
+
 ## Blocked
 
 Nothing in Phase 0. Phase 1 waits for the owner's exit-gate approval (approval gate 5).
 
 ## Next
 
-1. With separate approvals: push, create the pull request, merge.
+1. Owner approves the MS-013 commit. Then, with separate approvals: push, create the
+   pull requests (Phase 0 first), merge.
 2. Owner approves the Phase 0 exit gate; Phase 1 then starts with MS-101.
 
 ## Log
@@ -77,3 +86,4 @@ Nothing in Phase 0. Phase 1 waits for the owner's exit-gate approval (approval g
 | 2026-12-21 | `main` protected; secret scanning, push protection and Dependabot alerts on |
 | 2026-12-21 | Security gaps closed; separate-session reviews run and findings fixed |
 | 2026-12-21 | Owner accepted the residual risks temporarily (tracked in MS-012) and approved the Phase 0 commit |
+| 2026-12-25 | MS-013: orchestration rules, routing tests and separate-session reviews |
