@@ -7,7 +7,8 @@ add a new one that supersedes it.
 
 D-001 to D-006 come directly from the owner's Phase 0 request (2026-12-21). D-007,
 D-014, D-017 and D-018 were accepted by the owner in the Phase 0 completion session
-(2026-12-21).
+(2026-12-21). D-008, D-009, D-010 and D-019 were accepted by the owner on 2026-12-28
+with the Phase 1 plan.
 
 | ID | Decision |
 | --- | --- |
@@ -18,9 +19,13 @@ D-014, D-017 and D-018 were accepted by the owner in the Phase 0 completion sess
 | D-005 | Claude Code and Codex CLI share development and review each other's work. **Superseded by D-018** |
 | D-006 | No feature-branch commit or push without owner approval |
 | D-007 | Native agents for both tools are generated from the specs in `agents/` by `scripts/sync_agents.py`; generated files are never edited by hand |
+| D-008 | Language and tooling: Google Colab's default Python and pip; pandas, NumPy, Matplotlib, pytest and Ruff. No uv |
+| D-009 | Storage: CSV files, with metadata in JSON. No Parquet, DuckDB or database |
+| D-010 | Price source: EODHD free plan, through its end-of-day API (details below) |
 | D-014 | First universe: 20 large US stocks plus SPY as the broad-market benchmark ETF; daily data; one horizon of five trading days. The 20 tickers are chosen in MS-201 |
 | D-017 | Phase 4 target (FR-11): defined in the table below |
 | D-018 | Claude-only development with separate-session review. Supersedes D-005. Codex stays configured for future use (details below) |
+| D-019 | Phase 1 is one Google Colab notebook that prepares a clean, normalized daily dataset (`docs/PHASE1.md`). Exception to the "exploration only" rule for notebooks in `docs/ARCHITECTURE.md`: in Phase 1 the notebook is the deliverable. MS-102 to MS-107 are deferred, not cancelled |
 
 ### D-017: label definition
 
@@ -47,31 +52,50 @@ D-014, D-017 and D-018 were accepted by the owner in the Phase 0 completion sess
   and receives the same security rules. Codex-only Phase 0 requirements (MS-004, the
   Codex part of MS-003) are superseded.
 
+### D-010: price source outcome
+
+**Accepted: EODHD free plan, for daily prices only.** Official pages read 2026-12-27:
+[pricing](https://eodhd.com/pricing),
+[historical data](https://eodhd.com/financial-apis/api-for-historical-data-and-volumes),
+[terms](https://eodhd.com/financial-apis/terms-conditions) and
+[limits](https://eodhd.com/financial-apis/api-limits).
+
+- **Plan:** past year of daily data, 20 calls a day, no card, "personal use". There are
+  500 welcome calls; whether they cover calls above 20 a day is not stated.
+- **Permitted:** a Non-Professional User may "store, manipulate, and analyze the data for
+  private, non-commercial purposes".
+- **Uncertainty accepted by the owner (2026-12-28):** the terms define a Non-Professional
+  User as someone using the data "solely in a personal capacity for their own personal
+  investment activities". Whether an educational project fits that is unconfirmed. The
+  owner will not ask EODHD, accepts the uncertainty and will keep the data private.
+- **Prohibited:** redistributing or displaying the data. Never commit it or publish
+  notebook outputs that contain it (DI-7).
+- **Not addressed in the terms:** educational use, cloud storage, attribution, deletion.
+- **Prices:** open, high, low and close are raw. Volume is adjusted for splits;
+  `adjusted_close` for splits and dividends.
+- **API:** the token goes in the URL query, so request URLs must never be shown or logged
+  (SEC-1). The quota resets at midnight GMT. HTTP 402 means over quota; 429 means over
+  the per-minute limit.
+
+| Other candidate | Outcome |
+| --- | --- |
+| yfinance | Rejected: Yahoo's terms bar automated collection without prior permission |
+| Tiingo | Rejected: the free plan bars persistent storage |
+| Alpha Vantage | Rejected: free daily data is limited to 100 rows; adjusted data is premium |
+| Twelve Data | Rejected: free history depth unconfirmed; caching restricted |
+| Massive (Polygon) | Rejected: free limits unconfirmed |
+| Stooq | Not assessed |
+| SEC EDGAR, FRED | Not price sources; not approved. Check their terms before any use |
+
+A small current-stock universe has survivorship bias. ML-8 requires saying so wherever
+results are shown.
+
 ## Proposed: needs the owner
 
 | ID | Question | Recommendation | Main alternative | Needed by |
 | --- | --- | --- | --- | --- |
-| D-008 | Language and tooling | Python 3.12, uv, Ruff, mypy, pytest | pip and venv | Phase 1 |
-| D-009 | Storage | Parquet files queried with DuckDB | SQLite or PostgreSQL | Phase 1 |
-| D-010 | Data sources | Assess before choosing; see below | | Phase 2 |
 | D-011 | Machine-learning stack | scikit-learn first; LightGBM only if evidence supports it; MLflow run locally | Plain run files | Phase 4 |
 | D-012 | API and interface | FastAPI and Streamlit | FastAPI and a React app | Phase 5 |
 | D-013 | Repository licence | Apache-2.0 | MIT, or no licence | Before outside use |
 | D-015 | Explanations | Fixed templates first; optional local open-weight model later | Hosted model API (may cost money) | Phase 7 |
 | D-016 | Hosting | Local only for the first release | Free hosting tier | Phase 8 |
-
-### D-010: candidate sources
-
-None is approved. Current terms, limits and redistribution rights are **unverified**;
-MS-201 must check them at the source.
-
-| Candidate | Possible use | Question to settle |
-| --- | --- | --- |
-| SEC EDGAR | Filings and company facts | Fair-access rules and required contact header |
-| FRED | Interest rates and macro series | Per-series copyright and API terms |
-| Alpha Vantage | Daily prices | Whether the free limit covers the universe |
-| Stooq | Daily price files | Automated-use and redistribution terms |
-| yfinance | Daily prices | Unofficial access; whether Yahoo's terms allow this use |
-
-A small current-stock universe has survivorship bias. ML-8 requires saying so wherever
-results are shown.

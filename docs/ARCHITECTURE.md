@@ -76,5 +76,8 @@ market-sentinel/
 ├── tests/                  unit, integration, data_quality, ml_validation, fixtures
 ├── configs/                non-secret configuration
 ├── data/                   local data, ignored by Git
-└── notebooks/              exploration only, never imported
+└── notebooks/              exploration only, never imported (Phase 1 exception below)
 ```
+
+**Phase 1 exception (D-019):** `notebooks/01_data_preparation.ipynb` is the Phase 1
+deliverable. It is still never imported. See `docs/PHASE1.md`.

@@ -6,7 +6,22 @@ An AI-powered stock risk analysis platform for **educational purposes**.
 > does not recommend buying, selling or holding any security, and it does not trade.
 > Estimates can be wrong, and past behaviour does not predict future results.
 
-**Status: Phase 0, project setup.** There is no application to run yet.
+**Status: Phase 1, data preparation, built and reviewed.** One
+[Google Colab notebook](notebooks/01_data_preparation.ipynb) prepares a clean, normalized
+daily stock dataset. Scope and evidence are in [docs/PHASE1.md](docs/PHASE1.md). There are
+no risk measures, models or application yet.
+
+## Run the notebook
+
+1. Open [notebooks/01_data_preparation.ipynb](notebooks/01_data_preparation.ipynb) in
+   Google Colab (File, then Upload notebook). The free CPU runtime is enough.
+2. Get a free EODHD API key. In Colab's Secrets panel, add it as `EODHD_API_KEY` and turn
+   on Notebook access. Never paste the key into a cell.
+3. Choose Runtime, then Run all.
+
+**Keep EODHD data and notebook outputs private.** The source's terms prohibit
+redistributing or displaying the data, so do not commit or share the CSV files or a
+notebook saved with its outputs.
 
 ## What it will do
 
@@ -80,16 +95,27 @@ a mismatch, is under MS-013 in [docs/TASKS.md](docs/TASKS.md); reviews are in
 | `agents/` | Role specs for the eight development agents (edit these) |
 | `.claude/`, `.codex/` | Native agents (generated) and tool settings |
 | `docs/` | Requirements, architecture, roadmap, decisions, progress, tasks, workflow |
-| `src/market_sentinel/` | Application packages, empty until Phase 1 |
-| `ui/`, `tests/`, `configs/`, `data/`, `notebooks/` | Placeholders for later phases |
+| `notebooks/` | The Phase 1 data preparation notebook |
+| `tests/` | Offline tests of the notebook, on labelled synthetic data |
+| `data/` | Local data, ignored by Git |
+| `src/market_sentinel/`, `ui/`, `configs/` | Placeholders for later phases |
 | `scripts/` | Agent generation and repository checks |
 
 ## Check the setup
 
-Requires Git and Python 3.11 or later. No packages to install.
+The setup check requires Git and Python 3.11 or later, with no packages to install.
 
 ```bash
 python3 scripts/verify_setup.py
+```
+
+To run the notebook's tests, use Python 3.13 on an Apple silicon Mac or 64-bit Intel/AMD
+Linux, which the lockfile covers:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements-dev.txt
+.venv/bin/pytest -q
 ```
 
 To check that the tools see the agents, trust the folder when each tool asks, then:

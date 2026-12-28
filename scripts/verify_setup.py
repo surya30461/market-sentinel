@@ -63,6 +63,12 @@ CLAUDE_ASKS = [
     "Bash(pnpm install)", "Bash(pnpm i *)", "Bash(yarn)", "Bash(yarn add *)",
     "Bash(yarn install *)", "Bash(bun *)", "Bash(conda install *)", "Bash(brew install *)",
     "Bash(curl *)", "Bash(wget *)",
+    "Bash(.venv/bin/python -m pip install *)",
+    "Bash(.venv/bin/python3 -m pip install *)",
+    "Bash(.venv/bin/pip install *)",
+    "Bash(.venv/bin/pip3 install *)",
+    "Bash(*/bin/python* -m pip install *)",
+    "Bash(*/bin/pip* install *)",
 ]
 CLAUDE_DENIES = [
     "Read(.env)", "Read(.env.*)", "Read(**/.env)", "Read(**/.env.*)", "Read(**/*.env)",

@@ -1,10 +1,10 @@
 # Tasks
 
-Status: Backlog, Ready, In progress, In review, Blocked, Done, Superseded. A task is Ready when its
+Status: Backlog, Ready, In progress, In review, Blocked, Deferred, Done, Superseded. A task is Ready when its
 dependencies are Done and its decisions are Accepted. "Independent review recorded" is
 an implied criterion of every task. Phases 2 to 8 are refined by `ms-planner` before
 they start. No task in a phase is Ready until the owner has approved the previous
-phase's exit gate (approval gate 5). The tables for Phases 1 to 8 have no Status
+phase's exit gate (approval gate 5). The tables for Phases 2 to 8 have no Status
 column, because none of their tasks has started.
 
 ## Phase 0: Setup
@@ -32,6 +32,11 @@ and MS-401 (D-017 follow-ups).
 
 ### MS-013 handoff and routing evidence
 
+Committed locally as ab0bca3 on 2026-12-28, not pushed. Both round 4 reviews approve. It
+stays In review because security finding S-1 (minor) needs an owner decision: must
+read-only agent work return the full handoff block? The first live change should also be
+checked for a full handoff.
+
 ```text
 Task:        MS-013
 From -> To:  ms-builder role (main session, Claude Code 2.1.358) -> ms-reviewer, ms-security
@@ -49,7 +54,7 @@ Not run:     live change requests, approval stops, review gates, failures and re
 Assumptions: the owner chose the branch name feature/agent-orchestration and its base,
              docs/phase0-review, in the 2026-12-25 approval, over the WORKFLOW.md naming
 Open risks:  routing is instruction, not enforcement (WR-3, WR-5)
-Next action: review the whole change, then the owner decides on the commit
+Next action: the owner decides round 4 finding S-1
 ```
 
 Dry run on 2026-12-25 with `claude -p --permission-mode plan`, after the round 1 fixes.
@@ -97,17 +102,27 @@ nested dispatch or repository change occurred. Issues, all open:
 - Minor: in E the main session repeated a search it had delegated; D and E each left out
   one agent caveat; B and E did not list checks not run; D omitted the owner's words.
 
-## Phase 1: Foundation
+## Phase 1: Data preparation (revised, D-019)
 
-| ID | Task | Owner | Needs | Req | Acceptance criteria |
-| --- | --- | --- | --- | --- | --- |
-| MS-101 | Settle tooling and storage (D-008, D-009) | ms-planner | MS-002, MS-006, MS-008, MS-009, MS-010, MS-011 | NFR-4 | Both decisions Accepted; owner has approved the Phase 0 exit gate; ask and prompt rules added for the chosen tool's install-on-run commands (such as `uv run`) |
-| MS-102 | Package skeleton, lockfile, lint, type and test setup | ms-builder | MS-101 | NFR-2 | Clean checkout installs and all checks pass; a dependency audit and licence list are attached to the review |
-| MS-103 | CI running checks and `scripts/verify_setup.py` | ms-builder | MS-102 | NFR-6 | Read-only token; actions pinned by commit; a failing test fails CI |
-| MS-104 | Secret and dependency scanning (built by `ms-builder`, verified by `ms-security`) | ms-builder | MS-103 | NFR-5, NFR-8 | A planted fake secret is caught; licence report produced |
-| MS-105 | Typed dataset and risk-result contracts | ms-builder | MS-102 | FR-10 | `unavailable` cannot carry a value; round-trip tests pass |
-| MS-106 | Configuration and log redaction | ms-builder | MS-102 | NFR-5 | Missing setting gives a clear error; test key never appears in logs |
-| MS-107 | Import-direction check | ms-tester | MS-102 | NFR-3 | A forbidden import fails the check |
+The Phase 1 deliverable is MS-108. MS-102 to MS-107 are the original foundation work:
+deferred, not cancelled, with no date set. Later tasks still depend on them.
+
+D-008 and D-009 (MS-101) and D-010 (MS-201) were Accepted on 2026-12-28. MS-101 stays open
+for its prompt-rule criterion: six stricter install rules were added to
+`.claude/settings.json` the same day with owner approval; a few unusual forms remain. Still open in MS-201: the trading-calendar source and
+the final 20 tickers.
+
+| ID | Task | Owner | Status | Needs | Req | Acceptance criteria |
+| --- | --- | --- | --- | --- | --- | --- |
+| MS-101 | Settle tooling and storage (D-008, D-009) | ms-planner | In progress | MS-002, MS-006, MS-008, MS-009, MS-010, MS-011 | NFR-4 | Both decisions Accepted; owner has approved the Phase 0 exit gate; ask and prompt rules added for the chosen tool's install-on-run commands (such as `uv run`) |
+| MS-102 | Package skeleton, lockfile, lint, type and test setup | ms-builder | Deferred | MS-101 | NFR-2 | Clean checkout installs and all checks pass; a dependency audit and licence list are attached to the review |
+| MS-103 | CI running checks and `scripts/verify_setup.py` | ms-builder | Deferred | MS-102 | NFR-6 | Read-only token; actions pinned by commit; a failing test fails CI |
+| MS-104 | Secret and dependency scanning (built by `ms-builder`, verified by `ms-security`) | ms-builder | Deferred | MS-103 | NFR-5, NFR-8 | A planted fake secret is caught; licence report produced |
+| MS-105 | Typed dataset and risk-result contracts | ms-builder | Deferred | MS-102 | FR-10 | `unavailable` cannot carry a value; round-trip tests pass |
+| MS-106 | Configuration and log redaction | ms-builder | Deferred | MS-102 | NFR-5 | Missing setting gives a clear error; test key never appears in logs |
+| MS-107 | Import-direction check | ms-tester | Deferred | MS-102 | NFR-3 | A forbidden import fails the check |
+| MS-108 | Data preparation notebook for Google Colab | ms-builder | Done | D-008, D-009, D-010, D-019 | FR-1, FR-2, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-8 | The 13 criteria in `docs/PHASE1.md`, which also holds the handoff and evidence. FR-1 and FR-2 are covered only in part |
+| MS-109 | Clearer stale-data and gap wording in the notebook's quality summary (MS-108 round 3 review, findings 1 and 2) | ms-data | Deferred | MS-108 | FR-2, NFR-2 | The summary shows the requested end date and warns when all symbols end early; days missing from SPY but present in a stock are reported; tests cover both; the changed notebook is run again in Colab |
 
 ## Phase 2: Data
 

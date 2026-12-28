@@ -55,7 +55,13 @@
       "Bash(conda install *)",
       "Bash(git clone *)",
       "Bash(curl *)",
-      "Bash(wget *)"
+      "Bash(wget *)",
+      "Bash(.venv/bin/python -m pip install *)",
+      "Bash(.venv/bin/python3 -m pip install *)",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(.venv/bin/pip3 install *)",
+      "Bash(*/bin/python* -m pip install *)",
+      "Bash(*/bin/pip* install *)"
     ],
     "deny": [
       "Read(.env)",

@@ -1,11 +1,11 @@
 # Progress
 
-**Current phase:** 0, Setup. Phase 0 work is done and reviewed. The owner approved
-the commit (2026-12-21). Push, pull request, merge and the exit gate each still need
-separate approval. Phase 1 has **not** started.
-**Branch:** `feature/agent-orchestration` (MS-013), based on `docs/phase0-review`
-(4d72289, committed locally, not pushed). `main` is at 2d9bada and protected.
-**Last updated:** 2026-12-25
+**Current phase:** 1, Data preparation (revised scope, D-019). The owner approved the
+Phase 0 exit and this scope on 2026-12-28. MS-108 is in review; see `docs/PHASE1.md`.
+**Branch:** `feat/phase1-data-preparation`, holding the Phase 0 commit (4d72289) and
+MS-013 (ab0bca3). Nothing on it has been pushed. `main` is at 2d9bada and protected. Push,
+pull request and merge each still need separate approval.
+**Last updated:** 2026-12-28
 
 ## Done
 
@@ -24,7 +24,15 @@ separate approval. Phase 1 has **not** started.
 - `main` protected on GitHub, with secret scanning, push protection and Dependabot
   alerts on (MS-006).
 - Agent orchestration rules added to `CLAUDE.md`, and the agent setup described in the
-  README (MS-013). In review until the owner approves the commit.
+  README (MS-013). Committed locally; in review until the owner decides finding S-1.
+- D-008, D-009, D-010 and D-019 accepted by the owner (2026-12-28).
+
+## In progress
+
+- MS-108: done. The final notebook passed its real Colab run and both round 3 reviews
+  approved it (2026-12-28). Two minor summary-wording findings are deferred to MS-109.
+- Six install ask rules for `.venv` and other interpreter paths were added to
+  `.claude/settings.json` and to the verifier's baseline (owner approved 2026-12-28).
 
 ## Verification
 
@@ -40,7 +48,8 @@ separate approval. Phase 1 has **not** started.
 | GitHub security features (API read-back) | Secret scanning on, push protection on, Dependabot alerts on |
 | Credentials in git history and the diff | None found |
 | Separate-session reviews (MS-011), each a `claude -p --agent … --permission-mode plan` process launched from the shell | ms-reviewer: changes requested, then **approve** (`MS-011-claude.md`, `MS-011-claude-r2.md`). ms-security: **approve**, then **approve** (`MS-011-security-claude.md`, `MS-011-security-claude-r2.md`). Final ms-security check of the last hook fixes: `MS-011-security-claude-r3.md` |
-| Agent orchestration (MS-013) | Dry run of 12 prompts and five live read-only sessions. Results, including one mismatch, are in `TASKS.md` |
+| Agent orchestration (MS-013) | Dry run of 12 prompts and five live read-only sessions. Results, including one mismatch, are in `TASKS.md`. Round 4 reviews: both **approve** (`MS-013-claude-r4.md`, `MS-013-security-claude-r4.md`) |
+| Data preparation (MS-108) | Evidence is in `PHASE1.md`. Round 1 reviews: both **changes-requested** (`MS-108-claude.md`, `MS-108-security-claude.md`). Round 2: ms-reviewer **changes-requested** (`MS-108-claude-r2.md`); ms-security **approve**, with conditions (`MS-108-security-claude-r2.md`). Round 3: both **approve** (`MS-108-claude-r3.md`, `MS-108-security-claude-r3.md`) |
 
 ## Residual risks (accepted temporarily by the owner, 2026-12-21; tracked in MS-012) and notes for later phases
 
@@ -48,7 +57,8 @@ separate approval. Phase 1 has **not** started.
   remain the main controls (WORKFLOW.md).
 - Command rules can be missed by unusual forms such as `git -C . push`; GitHub branch
   protection is the boundary.
-- `uv run` and similar install-on-run commands are gated in MS-101, once D-008 is chosen.
+- Some install forms still match no ask rule, such as `python3.13 -m pip install`
+  (MS-108 security review, round 2). Follow up under MS-101.
 - Secret regex still misses some forms (`access_key`, `passwd`); MS-104 adds a real
   scanner and a history scan.
 - Every review now uses the same vendor's model (D-018); a Codex spot check at phase
@@ -64,13 +74,14 @@ separate approval. Phase 1 has **not** started.
 
 ## Blocked
 
-Nothing in Phase 0. Phase 1 waits for the owner's exit-gate approval (approval gate 5).
+Nothing.
 
 ## Next
 
-1. Owner approves the MS-013 commit. Then, with separate approvals: push, create the
-   pull requests (Phase 0 first), merge.
-2. Owner approves the Phase 0 exit gate; Phase 1 then starts with MS-101.
+1. MS-109: fix the two summary-wording findings.
+2. Owner decides MS-013 finding S-1 (handoff block for read-only work).
+3. With separate approvals: push, create the pull requests (Phase 0 first), merge.
+4. Owner approves the Phase 1 exit gate before Phase 2 starts.
 
 ## Log
 
@@ -87,3 +98,9 @@ Nothing in Phase 0. Phase 1 waits for the owner's exit-gate approval (approval g
 | 2026-12-21 | Security gaps closed; separate-session reviews run and findings fixed |
 | 2026-12-21 | Owner accepted the residual risks temporarily (tracked in MS-012) and approved the Phase 0 commit |
 | 2026-12-25 | MS-013: orchestration rules, routing tests and separate-session reviews |
+| 2026-12-28 | Owner approved the Phase 0 exit, the revised Phase 1 scope, and D-008, D-009, D-010 and D-019 |
+| 2026-12-28 | MS-108: notebook built, first real Colab run and round 1 reviews |
+| 2026-12-28 | Owner accepted the risk of the exposed EODHD key (not revoked) and the uncertainty in EODHD's terms |
+| 2026-12-28 | MS-013 committed locally (ab0bca3) with owner approval |
+| 2026-12-28 | MS-108: round 1 fixes made, six install ask rules added, round 2 reviews done |
+| 2026-12-28 | MS-108: final notebook passed its real Colab run; round 3 reviews approved; owner approved the commit |
