@@ -123,6 +123,10 @@ the final 20 tickers.
 | MS-107 | Import-direction check | ms-tester | Deferred | MS-102 | NFR-3 | A forbidden import fails the check |
 | MS-108 | Data preparation notebook for Google Colab | ms-builder | Done | D-008, D-009, D-010, D-019 | FR-1, FR-2, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-8 | The 13 criteria in `docs/PHASE1.md`, which also holds the handoff and evidence. FR-1 and FR-2 are covered only in part |
 | MS-109 | Clearer stale-data and gap wording in the notebook's quality summary (MS-108 round 3 review, findings 1 and 2) | ms-data | Deferred | MS-108 | FR-2, NFR-2 | The summary shows the requested end date and warns when all symbols end early; days missing from SPY but present in a stock are reported; tests cover both; the changed notebook is run again in Colab |
+| MS-110 | Simplify the README's agent flow diagram for readers with no background | ms-builder | Superseded | MS-013 | None (documentation) | The diagram uses plain words, with no agent names or Git terms; it still shows plan approval, testing and review, the return to fix problems, and final owner approval; a short introduction precedes it; `verify_setup.py` passes |
+
+MS-110 was withdrawn by the owner on 2026-12-29 and the original README diagram restored.
+The one review, of the withdrawn version, is `docs/reviews/MS-110-claude.md`.
 
 ## Phase 2: Data
 
