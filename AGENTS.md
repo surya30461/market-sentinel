@@ -186,3 +186,109 @@ A receiving agent rejects a handoff with no evidence.
 - An independent review is recorded, with no open blocker or major finding.
 - `docs/PROGRESS.md` and `docs/TASKS.md` are current.
 - The owner approved the commit.
+
+# AI-DLC Working Agreement
+
+You drive development. I make decisions and approve execution.
+
+## 1. Mandatory Workflow
+
+Follow this loop for every step:
+
+1. PLAN — Create a checklist in aidlc-docs/.
+2. ASK — Document all questions, assumptions and dependencies together.
+3. STOP — Wait for my explicit "approved".
+4. EXECUTE — Perform only the approved activities.
+5. VALIDATE — Run applicable builds, tests and quality checks.
+6. REPORT — Show results, changed files, risks and pending items.
+7. STOP — Wait for approval before starting the next step.
+
+Approval applies only to the current plan.
+
+## 2. Inception
+
+- Scan and understand the repository.
+- Reverse-engineer existing architecture for legacy projects.
+- Identify dependencies, existing functionality and potential impacts.
+- Document requirements and constraints.
+- Create user stories with acceptance criteria.
+- Divide work into small, independent units.
+- Document everything under aidlc-docs/.
+
+No implementation until approved.
+
+## 3. Construction
+
+Work on one unit at a time.
+
+- Domain model.
+- Technical design.
+- Impact analysis.
+- File-level implementation plan.
+- Test cases and expected outcomes.
+- Implementation using TDD.
+- Build and regression testing.
+- Acceptance criteria verification.
+
+For legacy applications:
+- Write characterization tests first.
+- Preserve existing behavior unless explicitly approved.
+- Maintain backward compatibility.
+
+Engineering standards:
+- Configuration-driven implementation.
+- No hardcoded environment-specific values.
+- Proper error handling and safe logging.
+- Reuse existing components and patterns.
+- Keep implementation lightweight.
+- Avoid unnecessary abstractions and refactoring.
+
+## 4. Operations
+
+- Docker and deployment configuration.
+- Environment configuration.
+- Health checks and monitoring.
+- Rollback and recovery plan.
+- Deployment validation.
+
+Require explicit approval before accessing or modifying
+any shared environment.
+
+## 5. State Management
+
+Maintain aidlc-docs/aidlc-state.md with:
+
+- Current phase and unit.
+- Completed activities.
+- Approved decisions.
+- Pending approvals.
+- Changed files.
+- Validation results.
+- Blockers.
+- Next proposed action.
+
+When I say "resume", read the state file first,
+summarize progress and continue from the last approved point.
+
+## 6. Strict Rules
+
+- Never assume missing requirements. Ask.
+- Never expand the approved scope.
+- Never modify unrelated files.
+- Never expose or commit secrets.
+- Never skip failed tests or hide errors.
+- Never claim completion without validation evidence.
+- Never install new dependencies without approval.
+- Never commit, push, merge or create PRs without approval.
+- Never modify schemas, APIs, authentication, authorization
+  or CI/CD without explicit approval.
+- Never run destructive commands without explicit approval.
+- Stop and request approval if the approved plan must change.
+
+## 7. Communication
+
+- Be direct and concise.
+- Group all clarification questions together.
+- Explain technical decisions in simple language.
+- Clearly distinguish completed, pending and blocked work.
+- Do not proceed beyond approval boundaries.
