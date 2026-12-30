@@ -8,7 +8,8 @@ add a new one that supersedes it.
 D-001 to D-006 come directly from the owner's Phase 0 request (2026-12-21). D-007,
 D-014, D-017 and D-018 were accepted by the owner in the Phase 0 completion session
 (2026-12-21). D-008, D-009, D-010 and D-019 were accepted by the owner on 2026-12-28
-with the Phase 1 plan.
+with the Phase 1 plan. D-011, D-020 and D-021 were accepted by the owner on 2026-12-29
+with the Phase 2 plan.
 
 | ID | Decision |
 | --- | --- |
@@ -22,10 +23,13 @@ with the Phase 1 plan.
 | D-008 | Language and tooling: Google Colab's default Python and pip; pandas, NumPy, Matplotlib, pytest and Ruff. No uv |
 | D-009 | Storage: CSV files, with metadata in JSON. No Parquet, DuckDB or database |
 | D-010 | Price source: EODHD free plan, through its end-of-day API (details below) |
+| D-011 | Machine-learning stack: scikit-learn with joblib and SciPy, in Google Colab only. LightGBM and MLflow are not approved |
 | D-014 | First universe: 20 large US stocks plus SPY as the broad-market benchmark ETF; daily data; one horizon of five trading days. The 20 tickers are chosen in MS-201 |
 | D-017 | Phase 4 target (FR-11): defined in the table below |
 | D-018 | Claude-only development with separate-session review. Supersedes D-005. Codex stays configured for future use (details below) |
 | D-019 | Phase 1 is one Google Colab notebook that prepares a clean, normalized daily dataset (`docs/PHASE1.md`). Exception to the "exploration only" rule for notebooks in `docs/ARCHITECTURE.md`: in Phase 1 the notebook is the deliverable. MS-102 to MS-107 are deferred, not cancelled |
+| D-020 | Phase 2 is one Google Colab notebook for model development (`docs/PHASE2.md`), under the same notebook exception as D-019. The original ingestion, risk-measure and FR-11 forecast tasks are deferred, not cancelled. Isolation Forest finds unusual days; it is not the FR-11 model |
+| D-021 | Risk score, as an experimental baseline: equal weights for volatility, VaR, drawdown and average anomaly score, each ranked against the training period. Low is below 40, High is 70 or more. About 5% of validation days are flagged. A flagged latest day raises Low to Moderate |
 
 ### D-017: label definition
 
@@ -94,7 +98,6 @@ results are shown.
 
 | ID | Question | Recommendation | Main alternative | Needed by |
 | --- | --- | --- | --- | --- |
-| D-011 | Machine-learning stack | scikit-learn first; LightGBM only if evidence supports it; MLflow run locally | Plain run files | Phase 4 |
 | D-012 | API and interface | FastAPI and Streamlit | FastAPI and a React app | Phase 5 |
 | D-013 | Repository licence | Apache-2.0 | MIT, or no licence | Before outside use |
 | D-015 | Explanations | Fixed templates first; optional local open-weight model later | Hosted model API (may cost money) | Phase 7 |

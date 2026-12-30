@@ -1,11 +1,10 @@
 # Progress
 
-**Current phase:** 1, Data preparation (revised scope, D-019). The owner approved the
-Phase 0 exit and this scope on 2026-12-28. MS-108 is in review; see `docs/PHASE1.md`.
-**Branch:** `feat/phase1-data-preparation`, holding the Phase 0 commit (4d72289) and
-MS-013 (ab0bca3). Nothing on it has been pushed. `main` is at 2d9bada and protected. Push,
-pull request and merge each still need separate approval.
-**Last updated:** 2026-12-28
+**Current phase:** 2, Model development (revised scope, D-020). The owner approved the
+Phase 1 exit and this scope on 2026-12-29. MS-111 is in review; see `docs/PHASE2.md`.
+**Branch:** `feat/phase2-model-development`, from `main` at 2d41da0, which holds the merged
+Phase 0 and Phase 1 work. Push, pull request and merge each still need separate approval.
+**Last updated:** 2026-12-29
 
 ## Done
 
@@ -29,6 +28,8 @@ pull request and merge each still need separate approval.
 
 ## In progress
 
+- MS-111: the notebook ran end to end in Colab on 2026-12-29. The separate-session reviews are
+  open. The model did not meaningfully beat a simple rule, so it stays an experiment (ML-4).
 - MS-108: done. The final notebook passed its real Colab run and both round 3 reviews
   approved it (2026-12-28). Two minor summary-wording findings are deferred to MS-109.
 - Six install ask rules for `.venv` and other interpreter paths were added to
@@ -80,8 +81,8 @@ Nothing.
 
 1. MS-109: fix the two summary-wording findings.
 2. Owner decides MS-013 finding S-1 (handoff block for read-only work).
-3. With separate approvals: push, create the pull requests (Phase 0 first), merge.
-4. Owner approves the Phase 1 exit gate before Phase 2 starts.
+3. MS-111: run the separate-session reviews, then fix the findings.
+4. With separate approvals: push the Phase 2 branch, create the pull request, merge.
 
 ## Log
 
@@ -104,3 +105,5 @@ Nothing.
 | 2026-12-28 | MS-013 committed locally (ab0bca3) with owner approval |
 | 2026-12-28 | MS-108: round 1 fixes made, six install ask rules added, round 2 reviews done |
 | 2026-12-28 | MS-108: final notebook passed its real Colab run; round 3 reviews approved; owner approved the commit |
+| 2026-12-29 | Owner approved the Phase 1 exit, the revised Phase 2 scope, and D-011, D-020 and D-021 |
+| 2026-12-29 | MS-111: notebook built; first complete Colab run recorded in `PHASE2.md` |

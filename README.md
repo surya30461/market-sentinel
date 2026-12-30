@@ -8,8 +8,13 @@ An AI-powered stock risk analysis platform for **educational purposes**.
 
 **Status: Phase 1, data preparation, built and reviewed.** One
 [Google Colab notebook](notebooks/01_data_preparation.ipynb) prepares a clean, normalized
-daily stock dataset. Scope and evidence are in [docs/PHASE1.md](docs/PHASE1.md). There are
-no risk measures, models or application yet.
+daily stock dataset. Scope and evidence are in [docs/PHASE1.md](docs/PHASE1.md).
+
+**Phase 2, model development, in review.** A second
+[Colab notebook](notebooks/02_Model_Development.ipynb) looks for unusual trading days with an
+Isolation Forest and gives an experimental risk level. In its first run the model did not
+meaningfully beat a simple rule. Results and limits are in [docs/PHASE2.md](docs/PHASE2.md).
+There is no application yet.
 
 ## Run the notebook
 
@@ -18,6 +23,9 @@ no risk measures, models or application yet.
 2. Get a free EODHD API key. In Colab's Secrets panel, add it as `EODHD_API_KEY` and turn
    on Notebook access. Never paste the key into a cell.
 3. Choose Runtime, then Run all.
+
+For the Phase 2 notebook, open it in Colab, choose Run all, and upload the zip of Phase 1
+results when asked. It needs no API key.
 
 **Keep EODHD data and notebook outputs private.** The source's terms prohibit
 redistributing or displaying the data, so do not commit or share the CSV files or a
@@ -36,7 +44,7 @@ It will not give trade signals, price targets or personalised advice.
 
 - **ML engineering:** time-ordered validation, leakage controls, baselines a model must
   beat, calibration, and model cards. These are specified in `AGENTS.md` (ML-1 to ML-10)
-  and planned for Phase 4; no model has been built yet.
+  and applied so far only in the experimental Phase 2 notebook.
 - **Agentic development:** eight specialist AI agents plan, build, test and review the
   project under written rules, with the owner approving every change. This part is in
   use now.
@@ -95,7 +103,7 @@ a mismatch, is under MS-013 in [docs/TASKS.md](docs/TASKS.md); reviews are in
 | `agents/` | Role specs for the eight development agents (edit these) |
 | `.claude/`, `.codex/` | Native agents (generated) and tool settings |
 | `docs/` | Requirements, architecture, roadmap, decisions, progress, tasks, workflow |
-| `notebooks/` | The Phase 1 data preparation notebook |
+| `notebooks/` | The Phase 1 data preparation and Phase 2 model development notebooks |
 | `tests/` | Offline tests of the notebook, on labelled synthetic data |
 | `data/` | Local data, ignored by Git |
 | `src/market_sentinel/`, `ui/`, `configs/` | Placeholders for later phases |
