@@ -133,6 +133,7 @@ The one review, of the withdrawn version, is `docs/reviews/MS-110-claude.md`.
 | ID | Task | Owner | Status | Needs | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
 | MS-111 | Model development notebook for Google Colab | ms-ml | In review | MS-108, D-011, D-020, D-021 | Run All finishes in Colab on the Phase 1 files; self-tests pass; time-ordered split; model compared with a default model and a simple rule; VaR backtest reported; saved model reloads with identical scores; no outputs or source data in Git. Evidence and handoff are in `docs/PHASE2.md` |
+| MS-112 | Version 2 of the detector, compared with Version 1 | ms-ml | In review | MS-111 | Version 1 unchanged and rebuilt exactly; same dates, shocks and alert rate for both; choices made on training folds; decision rule fixed beforehand; self-tests pass; saved model reloads with identical scores; no outputs or source data in Git. Evidence and handoff are in `docs/PHASE2.md` |
 
 ## Data (original Phase 2, deferred by D-020)
 

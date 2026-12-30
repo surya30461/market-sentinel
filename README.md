@@ -13,7 +13,10 @@ daily stock dataset. Scope and evidence are in [docs/PHASE1.md](docs/PHASE1.md).
 **Phase 2, model development, in review.** A second
 [Colab notebook](notebooks/02_Model_Development.ipynb) looks for unusual trading days with an
 Isolation Forest and gives an experimental risk level. In its first run the model did not
-meaningfully beat a simple rule. Results and limits are in [docs/PHASE2.md](docs/PHASE2.md).
+meaningfully beat a simple rule. A third
+[Colab notebook](notebooks/03_Model_Improvement.ipynb) builds Version 2, which caught 76% of
+made-up shocks on validation dates against 58% for Version 1. It has not been tested on new
+data. Results and limits are in [docs/PHASE2.md](docs/PHASE2.md).
 There is no application yet.
 
 ## Run the notebook
@@ -26,6 +29,8 @@ There is no application yet.
 
 For the Phase 2 notebook, open it in Colab, choose Run all, and upload the zip of Phase 1
 results when asked. It needs no API key.
+
+For notebook 03, upload that zip and the Version 1 results zip together.
 
 **Keep EODHD data and notebook outputs private.** The source's terms prohibit
 redistributing or displaying the data, so do not commit or share the CSV files or a

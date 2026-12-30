@@ -9,7 +9,7 @@ D-001 to D-006 come directly from the owner's Phase 0 request (2026-12-21). D-00
 D-014, D-017 and D-018 were accepted by the owner in the Phase 0 completion session
 (2026-12-21). D-008, D-009, D-010 and D-019 were accepted by the owner on 2026-12-28
 with the Phase 1 plan. D-011, D-020 and D-021 were accepted by the owner on 2026-12-29
-with the Phase 2 plan.
+with the Phase 2 plan. The rule behind D-022 was approved by the owner on 2026-12-29.
 
 | ID | Decision |
 | --- | --- |
@@ -30,6 +30,7 @@ with the Phase 2 plan.
 | D-019 | Phase 1 is one Google Colab notebook that prepares a clean, normalized daily dataset (`docs/PHASE1.md`). Exception to the "exploration only" rule for notebooks in `docs/ARCHITECTURE.md`: in Phase 1 the notebook is the deliverable. MS-102 to MS-107 are deferred, not cancelled |
 | D-020 | Phase 2 is one Google Colab notebook for model development (`docs/PHASE2.md`), under the same notebook exception as D-019. The original ingestion, risk-measure and FR-11 forecast tasks are deferred, not cancelled. Isolation Forest finds unusual days; it is not the FR-11 model |
 | D-021 | Risk score, as an experimental baseline: equal weights for volatility, VaR, drawdown and average anomaly score, each ranked against the training period. Low is below 40, High is 70 or more. About 5% of validation days are flagged. A flagged latest day raises Low to Moderate |
+| D-022 | Version 2 of the unusual-day detector (hybrid, `docs/PHASE2.md`) is adopted as the experimental detector, under the owner's rule fixed before the run. Version 1 is preserved for comparison and rollback. A final test on new data is still needed |
 
 ### D-017: label definition
 

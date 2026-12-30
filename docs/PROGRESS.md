@@ -1,10 +1,11 @@
 # Progress
 
 **Current phase:** 2, Model development (revised scope, D-020). The owner approved the
-Phase 1 exit and this scope on 2026-12-29. MS-111 is in review; see `docs/PHASE2.md`.
+Phase 1 exit and this scope on 2026-12-29. MS-111 and MS-112 are in review; see
+`docs/PHASE2.md`.
 **Branch:** `feat/phase2-model-development`, from `main` at 2d41da0, which holds the merged
 Phase 0 and Phase 1 work. Push, pull request and merge each still need separate approval.
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ## Done
 
@@ -28,6 +29,8 @@ Phase 0 and Phase 1 work. Push, pull request and merge each still need separate 
 
 ## In progress
 
+- MS-112: Version 2 ran end to end in Colab on 2026-12-29 and passed all seven checks of the rule
+  fixed beforehand (D-022). The separate-session reviews and a test on new data are open.
 - MS-111: the notebook ran end to end in Colab on 2026-12-29. The separate-session reviews are
   open. The model did not meaningfully beat a simple rule, so it stays an experiment (ML-4).
 - MS-108: done. The final notebook passed its real Colab run and both round 3 reviews
@@ -81,8 +84,8 @@ Nothing.
 
 1. MS-109: fix the two summary-wording findings.
 2. Owner decides MS-013 finding S-1 (handoff block for read-only work).
-3. MS-111: run the separate-session reviews, then fix the findings.
-4. With separate approvals: push the Phase 2 branch, create the pull request, merge.
+3. MS-111 and MS-112: run the separate-session reviews, then fix the findings.
+4. With separate approvals: create the Phase 2 pull request, merge.
 
 ## Log
 
@@ -107,3 +110,5 @@ Nothing.
 | 2026-12-28 | MS-108: final notebook passed its real Colab run; round 3 reviews approved; owner approved the commit |
 | 2026-12-29 | Owner approved the Phase 1 exit, the revised Phase 2 scope, and D-011, D-020 and D-021 |
 | 2026-12-29 | MS-111: notebook built; first complete Colab run recorded in `PHASE2.md` |
+| 2026-12-29 | MS-112: owner approved the Version 2 plan; first complete Colab run recorded in `PHASE2.md` |
+| 2026-12-30 | Owner approved the MS-112 commit and the push of the Phase 2 branch |
