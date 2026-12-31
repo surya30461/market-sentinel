@@ -161,3 +161,42 @@ Open risks:  ML-5 (no unseen test data), ML-8 (search size), TEST-1 (tests are i
              notebook, not in tests/), Ruff style and formatting are open
 Next action: review MS-111 and MS-112 in separate read-only sessions
 ```
+
+# Charts of both versions (MS-113)
+
+The owner approved the plan on 2026-12-31. Notebook 03 gained a Part 3 with four sections:
+Version 1, Version 2, Version 1 against Version 2, and the final assessment. It adds 57 cells
+after the run summary. The 48 earlier cells are unchanged, and nothing is trained again.
+
+## Colab run
+
+Run on 2026-12-31, started by the main session from Chrome; the owner chose the data files.
+
+| Check | Result |
+| --- | --- |
+| Cells | All finished, no errors |
+| Earlier self-tests | 30 of 30 passed |
+| Chart self-tests | 10 of 10 passed |
+| Result fingerprint | `1c11f5c3f353fc6f`, the same as the first MS-112 run |
+| Models, fit cache, data and Version 2 scores | Unchanged by the charts |
+| Charts | Checked by the owner |
+
+**Test period use (ML-5):** the old test dates were calculated and charted again on 2026-12-31, for
+reference only. They changed no choice.
+
+## Handoff
+
+```text
+Task:        MS-113
+From -> To:  main session -> ms-reviewer
+Status:      ready
+Changed:     notebooks/03_Model_Improvement.ipynb, docs/PHASE2.md, docs/TASKS.md,
+             docs/PROGRESS.md, aidlc-docs/02-ms113-visualizations-plan.md,
+             aidlc-docs/aidlc-state.md
+Evidence:    the Colab run above; python3 scripts/verify_setup.py: 11 of 11 checks passed
+Not run:     separate-session review (D-018), Google Drive mode. The chart functions that need real
+             results have no self-test. The main session did not inspect the charts itself
+Assumptions: Phase 1 data is correct, apart from its known limits
+Open risks:  ML-5 (dates already seen), TEST-1 (tests are inside the notebook, not in tests/)
+Next action: review MS-111, MS-112 and MS-113 in separate read-only sessions
+```
